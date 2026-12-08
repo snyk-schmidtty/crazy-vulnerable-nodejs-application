@@ -9,16 +9,17 @@ module.exports.run = function(){
 
   //seeder
   for (let index = 1; index < 10; index++) {
-      MongoClient.connect(url, function(err, db) {
-          if (err) throw err;
-          var dbo = db.db(config.MONGODB_DB_NAME);
-          var myobj = { name: faker.name.findName(), email: faker.internet.email(),password:faker.internet.password() };
-          dbo.collection("customers").insertOne(myobj, function(err) {
-            if (err) throw err;
-            console.log("document inserted");
-            db.close();
-          });
-      });
+      (async () => {
+          const client = await MongoClient.connect(url);
+          try {
+              var dbo = client.db(config.MONGODB_DB_NAME);
+              var myobj = { name: faker.name.findName(), email: faker.internet.email(),password:faker.internet.password() };
+              await dbo.collection("customers").insertOne(myobj);
+              console.log("document inserted");
+          } finally {
+              await client.close();
+          }
+      })().catch(err => { throw err; });
   }
 
 }

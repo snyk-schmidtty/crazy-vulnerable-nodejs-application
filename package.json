@@ -17,13 +17,26 @@
   },
   "homepage": "https://github.com/shieldfy/crazy-vulnerable-nodejs-application#readme",
   "dependencies": {
-    "body-parser": "^1.19.0",
+    "body-parser": "^1.20.9",
     "dotenv": "^8.2.0",
     "express": "^4.17.1",
     "faker": "^4.1.0",
     "lodash": "^4.17.11",
-    "mongodb": "^3.5.6",
+    "mongodb": "^7.9.1",
     "mysql": "^2.18.1",
     "request": "^2.88.2"
+  },
+  "overrides": {
+    "body-parser": "$body-parser",
+    "express": {
+      "qs": "6.16.2"
+    },
+    "form-data": "2.5.6",
+    "json-schema": "0.4.0",
+    "request": {
+      "qs": "6.16.2"
+    },
+    "tough-cookie": "4.1.3",
+    "uuid": "11.1.1"
   }
 }
