@@ -7,7 +7,7 @@ const url = config.MONGODB_URI;
 
 router.post('/customers/register', async (req, res) => {
 
-    const client = await MongoClient.connect(url, { useNewUrlParser: true })
+    const client = await MongoClient.connect(url)
         .catch(err => { console.log(err); });
     if (!client) {
         return res.json({ status: "Error" });
@@ -16,12 +16,13 @@ router.post('/customers/register', async (req, res) => {
     const customers = db.collection("customers")
     
     let myobj = { name: req.body.name, address: req.body.address };
-    customers.insertOne(myobj, function (err) {
-        if (err) throw err;
+    try {
+        await customers.insertOne(myobj);
         console.log("user registered");
         res.json({ status:"success", "message": "user inserted" })
-        db.close();
-    });
+    } finally {
+        await client.close();
+    }
     
 })
 
@@ -29,7 +30,7 @@ router.post('/customers/register', async (req, res) => {
 // Vulnerable search function
 router.post('/customers/find', async (req, res) => {
 
-    const client = await MongoClient.connect(url, { useNewUrlParser: true })
+    const client = await MongoClient.connect(url)
         .catch(err => { console.log(err); });
     if (!client) {
         return res.json({ status: "Error" });
@@ -39,11 +40,12 @@ router.post('/customers/find', async (req, res) => {
 
     let name = req.body.name
     let myobj = { name: name };
-    customers.findOne(myobj, function (err, result) {
-        if (err) throw err;
-        db.close();
+    try {
+        const result = await customers.findOne(myobj);
         res.json(result)
-    });
+    } finally {
+        await client.close();
+    }
 
   
 })
@@ -54,7 +56,7 @@ router.post('/customers/find', async (req, res) => {
 
 router.post('/customers/login', async (req, res) => {
 
-    const client = await MongoClient.connect(url, { useNewUrlParser: true })
+    const client = await MongoClient.connect(url)
         .catch(err => { console.log(err); });
     if (!client) {
         return res.json({ status: "Error" });
@@ -63,11 +65,12 @@ router.post('/customers/login', async (req, res) => {
     const customers = db.collection("customers")
 
     let myobj = { email: req.body.email, password: req.body.password };
-    customers.findOne(myobj, function (err, result) {
-        if (err) throw err;
-        db.close();
+    try {
+        const result = await customers.findOne(myobj);
         res.json(result)
-    });
+    } finally {
+        await client.close();
+    }
 
  
 })
